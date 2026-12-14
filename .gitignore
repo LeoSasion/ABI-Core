@@ -1,0 +1,12 @@
+.env*
+node_modules/
+*.csv
+*.xlsx
+*.db
+*.log
+*.jsonl
+*.zip
+data/
+workspaces/
+tmp/
+.DS_Store

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ABI Core · 数据对话</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="icon" href="data:," />
+    <script type="module" src="/app.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#06675e" />
+          <path
+            d="M8 22V16M16 22V9M24 22V13"
+            stroke="white"
+            stroke-width="4"
+            stroke-linecap="round"
+          /></svg
+        >ABI <span>Core</span>
+      </div>
+      <span class="muted">数据对话</span><span id="mode">本地计算</span>
+    </header>
+    <main>
+      <aside>
+        <div class="row">
+          <h2>数据源</h2>
+          <button id="reset">载入示例</button>
+        </div>
+        <h3 id="name"></h3>
+        <div id="info" class="muted"></div>
+        <input hidden type="file" id="file" accept=".csv,text/csv" />
+        <div class="row tools">
+          <button id="open">选择 CSV</button><button id="preview">查看原表</button>
+        </div>
+        <details id="columns" open>
+          <summary>可用字段</summary>
+          <ul id="fields"></ul>
+        </details>
+        <section class="settings">
+          <label><input type="checkbox" id="ai" disabled /> 使用 DeepSeek</label>
+          <p id="model"></p>
+          <p>启用后仅发送问题、列名与数值类型。请勿在问题或列名中放入隐私信息。原表留在此浏览器。</p>
+        </section>
+      </aside>
+      <section class="workspace">
+        <div class="row title">
+          <h1>分析对话</h1>
+          <button id="clear">清空对话</button>
+        </div>
+        <div id="thread" tabindex="0" aria-label="对话记录">
+          <section id="intro">
+            <svg width="88" height="52" viewBox="0 0 88 52" aria-hidden="true">
+              <path d="M3 46H85M3 26H85M3 6H85" stroke="#c9dcd9" stroke-dasharray="3 4" />
+              <path
+                d="M5 39L30 21L51 29L81 6"
+                stroke="#088578"
+                stroke-width="3"
+                stroke-linejoin="round"
+                fill="none"
+              />
+              <circle cx="81" cy="6" r="5" fill="#088578" />
+            </svg>
+            <h2>想从这张表里了解什么？</h2>
+            <p>按一列分组，算合计、平均值或记录数。点选结果就能核对原行。</p>
+          </section>
+          <div id="answers" aria-live="polite"></div>
+        </div>
+        <footer>
+          <div id="status" role="status"></div>
+          <div id="suggestions" aria-label="示例问题"></div>
+          <form>
+            <input
+              id="question"
+              aria-label="提问"
+              required
+              maxlength="500"
+              autocomplete="off"
+              placeholder="输入问题"
+            /><button class="primary" type="submit">发送 ↑</button>
+          </form>
+          <small>当前表全量计算 · 切换数据源会清空本页对话</small>
+        </footer>
+      </section>
+    </main>
+    <dialog aria-labelledby="caption">
+      <div class="row">
+        <h2 id="caption"></h2>
+        <button id="close">关闭</button>
+      </div>
+      <p id="proof"></p>
+      <div class="scroll" tabindex="0" id="raw"></div>
+      <div class="row pager">
+        <button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button>
+      </div>
+    </dialog>
+  </body>
+</html>
