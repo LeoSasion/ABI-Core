@@ -40,9 +40,12 @@ export function parseCsv(text) {
       }
     } else if (ch === "," || ch === "\n") {
       row.push(field.trim());
-      if (row.length > 48 || records.length > 20000) throw Error("单表最多支持 48 列、20,000 条记录。");
+      if (row.length > 48) throw Error("单表最多支持 48 列、20,000 条记录。");
       if (ch === "\n") {
-        if (row.length > 1 || row[0]) records.push(row);
+        if (row.length > 1 || row[0]) {
+          if (records.length - 1 >= 20_000) throw Error("单表最多支持 48 列、20,000 条记录。");
+          records.push(row);
+        }
         row = [];
       }
       closed = false;
@@ -83,8 +86,9 @@ export function validatePlan(plan, fields) {
 // A narrow grammar keeps offline questions from silently dropping filters.
 export function localPlan(question, fields) {
   const q = question.trim().replace(/[。！?!？]$/u, "");
-  const view = /表格$/.test(q) ? "table" : "chart";
-  const text = q.replace(/[，, ]?(?:用表格展示|表格|画柱状图|画折线图|画图|用图表展示|看趋势)$/u, "");
+  const suffix = /[，, ]?(用表格展示|表格|画柱状图|画折线图|画图|用图表展示|看趋势)$/u.exec(q);
+  const view = suffix?.[1].includes("表格") ? "table" : "chart";
+  const text = suffix ? q.slice(0, suffix.index) : q;
   const matches = [];
   for (const [group, f] of fields.entries()) {
     for (const prefix of ["按" + f.name, "按" + f.name + "分组"]) {

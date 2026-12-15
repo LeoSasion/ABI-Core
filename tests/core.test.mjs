@@ -10,6 +10,26 @@ const data = parseCsv(sample);
 const query = "按站点汇总访问次数，画图";
 const sum = localPlan(query, data.fields);
 
+test("CSV limit counts data records, excluding the header and trailing empty lines", () => {
+  const csv = "站点,读数\n" + "甲,1\n".repeat(19_999) + "乙,2";
+  for (const suffix of ["", "\n", "\r\n\r\n", "\n  \n"]) {
+    assert.equal(parseCsv(csv + suffix).rows.length, 20_000);
+  }
+  for (const suffix of ["\n丙,3", "\n\n丙,3\n"]) {
+    assert.throws(() => parseCsv(csv + suffix), /20,000/);
+  }
+});
+
+test("a display suffix selects the view without changing the calculation", () => {
+  for (const [suffix, view] of [
+    ["，用表格展示", "table"], [" 表格。", "table"], ["，用图表展示", "chart"], ["", "chart"],
+  ]) {
+    const plan = localPlan("按站点汇总访问次数" + suffix, data.fields);
+    assert.deepEqual(plan, { ...sum, view });
+    assert.equal(execute(data, plan).view, view);
+  }
+});
+
 test("empty domain, deterministic group values and source indices", () => {
   assert.equal(unclassifiedDomainPack.id, "unclassified");
   for (const k of ["objectTypes", "semanticFields", "linkKeys", "functionContracts", "actionGates"])
